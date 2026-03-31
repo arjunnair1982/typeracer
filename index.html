@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Speed Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+        h1 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .word-display {
+            font-size: 3rem;
+            color: #3498db;
+            margin: 20px 0;
+            user-select: none;
+            min-height: 60px;
+        }
+        input[type="text"] {
+            width: 80%;
+            padding: 15px;
+            font-size: 1.5rem;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #3498db;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 25px;
+            font-size: 1.1rem;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #27ae60;
+        }
+        .message {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: #e74c3c;
+            min-height: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Typing Speed Game</h1>
+        
+        <div class="stats">
+            <div>Time Left: <span id="time">60</span>s</div>
+            <div>Score: <span id="score">0</span></div>
+        </div>
+
+        <div class="word-display" id="word">Press Start!</div>
+        
+        <input type="text" id="type-input" placeholder="Type the word here..." disabled autocomplete="off">
+        
+        <br>
+        <button id="start-btn">Start Game</button>
+        
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        // Array of words for the game
+        const words = [
+            "algorithm", "application", "bandwidth", "browser", "byte", 
+            "cache", "compiler", "database", "debug", "developer", 
+            "encryption", "ethernet", "framework", "function", "hardware", 
+            "interface", "javascript", "keyboard", "logic", "monitor", 
+            "network", "object", "password", "protocol", "query", 
+            "repository", "router", "server", "software", "syntax", 
+            "terminal", "variable", "virtual", "website", "wireless"
+        ];
+
+        // Game variables
+        let time = 60;
+        let score = 0;
+        let isPlaying = false;
+        let currentWord = "";
+        let timer;
+
+        // DOM Elements
+        const wordDisplay = document.getElementById('word');
+        const typeInput = document.getElementById('type-input');
+        const timeDisplay = document.getElementById('time');
+        const scoreDisplay = document.getElementById('score');
+        const messageDisplay = document.getElementById('message');
+        const startBtn = document.getElementById('start-btn');
+
+        // Start Game Function
+        function startGame() {
+            isPlaying = true;
+            time = 60;
+            score = 0;
+            
+            typeInput.disabled = false;
+            typeInput.value = '';
+            typeInput.focus();
+            
+            scoreDisplay.innerText = score;
+            timeDisplay.innerText = time;
+            messageDisplay.innerText = '';
+            startBtn.disabled = true;
+            
+            showNewWord();
+            
+            // Start the countdown timer
+            timer = setInterval(updateTime, 1000);
+        }
+
+        // Pick and show a random word
+        function showNewWord() {
+            const randomIndex = Math.floor(Math.random() * words.length);
+            currentWord = words[randomIndex];
+            wordDisplay.innerText = currentWord;
+        }
+
+        // Check user input against the current word
+        function checkInput() {
+            if (!isPlaying) return;
+
+            if (typeInput.value.trim() === currentWord) {
+                score++;
+                scoreDisplay.innerText = score;
+                typeInput.value = ''; // clear input
+                showNewWord();
+            }
+        }
+
+        // Update the timer
+        function updateTime() {
+            time--;
+            timeDisplay.innerText = time;
+
+            if (time === 0) {
+                endGame();
+            }
+        }
+
+        // End Game Function
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timer);
+            typeInput.disabled = true;
+            startBtn.disabled = false;
+            startBtn.innerText = "Play Again";
+            wordDisplay.innerText = "Time's up!";
+            messageDisplay.innerText = `Great job! You typed ${score} words.`;
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', startGame);
+        typeInput.addEventListener('input', checkInput);
+    </script>
+</body>
+</html>
